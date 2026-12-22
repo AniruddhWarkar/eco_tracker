@@ -1,0 +1,168 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║         🌿  ECOTRACK v2 — FULL STACK · HOW TO RUN                  ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+WHAT'S NEW IN v2
+─────────────────
+✅ Separate Login for User / Supplier / Admin
+✅ Live GPS Tracking Map (Leaflet.js + OpenStreetMap)
+✅ Admin sees all users, suppliers, payments, deliveries
+✅ Supplier sees customer info + pickup/drop on map
+✅ User can track supplier live until delivery
+✅ Payment system: 3 free → ₹200/delivery → subscriptions
+✅ Monthly plan: ₹1,666 · Yearly plan: ₹19,000
+✅ ML Analytics (KNN, Decision Tree, Naive Bayes)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PREREQUISITES
+──────────────
+Python 3.8 or higher installed.
+Check: python --version  OR  python3 --version
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1 — UNZIP
+───────────────
+Unzip ecotrack_v2.zip to your Desktop or any folder.
+You should see: ecotrack_v2/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 2 — OPEN TERMINAL
+───────────────────────
+Windows:   Windows+R → type cmd → Enter
+Mac/Linux: Open Terminal
+
+Navigate to folder:
+  Windows:   cd Desktop\ecotrack_v2
+  Mac/Linux: cd ~/Desktop/ecotrack_v2
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 3 — INSTALL PACKAGES (once only)
+────────────────────────────────────────
+  pip install flask pandas numpy scikit-learn
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 4 — RUN
+─────────────
+  python app.py
+
+You will see:
+  🌿 EcoTrack v2 — Starting...
+  ✅ Database ready
+  Open browser → http://localhost:5000
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 5 — OPEN BROWSER
+───────────────────────
+  http://localhost:5000
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+DEMO LOGIN ACCOUNTS
+────────────────────
+┌──────────┬─────────────────────────────┬───────────┐
+│ Role     │ Email                       │ Password  │
+├──────────┼─────────────────────────────┼───────────┤
+│ ADMIN    │ admin@ecotrack.com          │ admin123  │
+│ USER     │ riya@demo.com               │ user123   │
+│ USER     │ arun@demo.com               │ user123   │
+│ SUPPLIER │ ramesh@supplier.com         │ sup123    │
+│ SUPPLIER │ priya@supplier.com          │ sup123    │
+│ SUPPLIER │ suresh@supplier.com         │ sup123    │
+└──────────┴─────────────────────────────┴───────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+HOW TO TEST EACH FEATURE
+─────────────────────────
+
+1. BOOKING A DELIVERY (as User):
+   → Login as riya@demo.com
+   → Click on map to set Pickup (green) then Drop (yellow) points
+   → Fill in address fields → Click "Book Delivery"
+   → First 3 bookings are FREE
+
+2. TRACK LIVE (as User):
+   → After booking, click "Track Live" button on delivery card
+   → See supplier moving on map in real-time
+
+3. SUPPLIER WORKFLOW:
+   → Login as ramesh@supplier.com
+   → Click "Start GPS" → your location shares to server
+   → See pending deliveries with customer name, phone, pickup & drop
+   → Click Accept → Pick Up → Delivered
+
+4. ADMIN DASHBOARD:
+   → Login as admin@ecotrack.com
+   → Overview: stats, charts
+   → Live Map: all suppliers on map
+   → Users: manage/ban users
+   → Deliveries: all orders
+   → Payments: all transactions
+   → ML Analytics: green scores, model accuracy
+
+5. PAYMENT FLOW:
+   → Free: first 3 deliveries free
+   → Pay: ₹200 per delivery after
+   → Subscribe: click "Upgrade Plan" → Monthly ₹1,666 or Yearly ₹19,000
+   → All demo mode — no real payment needed
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROJECT STRUCTURE
+──────────────────
+ecotrack_v2/
+├── app.py                  ← Flask server (all routes, DB, ML)
+├── requirements.txt        ← Python packages
+├── HOW_TO_RUN.txt          ← This file
+├── data/
+│   ├── suppliers.csv       ← ML supplier data
+│   └── ecotrack.db         ← SQLite DB (auto-created on first run)
+└── templates/
+    ├── landing.html         ← Home page
+    ├── login.html           ← Login (User/Supplier/Admin tabs)
+    ├── register.html        ← Register
+    ├── user_dashboard.html  ← User: book, track, pay
+    ├── supplier_dashboard.html ← Supplier: GPS, deliveries
+    └── admin_dashboard.html ← Admin: full control
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TOPICS FROM YOUR ROADMAP USED
+──────────────────────────────
+  Data Types & Structures → Users, Deliveries as dicts/rows
+  Conditional Flow        → Payment checks, role-based access
+  Functions               → green_score(), check_payment_needed()
+  Loops                   → Process all deliveries, suppliers
+  Error Handling          → try/except in all API routes
+  String Manipulation     → Email, phone cleaning
+  Pandas                  → ML supplier scoring
+  Numpy                   → Score calculations
+  KNN                     → Classify green suppliers
+  Decision Tree           → Feature importance
+  Naive Bayes             → Probability classifier
+  Model Evaluation        → Accuracy scores
+  Statistics              → avg_score, distributions
+  Web Scraping            → scraper.py (included from v1)
+  Flask                   → Full web framework
+  SQLite                  → Database for users/deliveries/payments
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TROUBLESHOOTING
+────────────────
+• "python not found"    → Try python3 app.py
+• "pip not found"       → Try pip3 install flask pandas numpy scikit-learn
+• "Port in use"         → Change port=5001 in last line of app.py
+• DB errors             → Delete data/ecotrack.db and re-run app.py
+• Map not loading       → Check internet (uses OpenStreetMap CDN)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Good luck in your placement! 🌿
+Built with Python · Flask · SQLite · Sklearn · Leaflet.js

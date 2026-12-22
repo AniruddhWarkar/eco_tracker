@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Dashboard — EcoTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--g:#00e87b;--y:#f5d020;--r:#ff4d4d;--b:#4d9fff;--bg:#070d09;--card:#0d1a10;--card2:#101f13;--border:#1a2e1d;--text:#dff0e4;--muted:#4e7055;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
+nav{position:fixed;top:0;left:0;right:0;z-index:300;display:flex;align-items:center;
+  padding:0 1.5rem;height:58px;background:rgba(7,13,9,0.95);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);gap:1rem;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:var(--g);}
+.admin-badge{background:rgba(245,208,32,0.12);color:var(--y);padding:0.2rem 0.8rem;
+  border-radius:20px;font-size:0.72rem;font-weight:700;margin-right:auto;}
+nav a{color:var(--muted);font-size:0.82rem;font-weight:500;text-decoration:none;
+  padding:0.35rem 0.8rem;border-radius:6px;transition:all 0.2s;cursor:pointer;}
+nav a:hover,nav a.active{color:var(--g);background:rgba(0,232,123,0.05);}
+.logout-btn{background:none;border:1px solid var(--border);color:var(--muted);
+  padding:0.35rem 0.9rem;border-radius:6px;cursor:pointer;font-size:0.78rem;font-family:'DM Sans',sans-serif;}
+.page{display:none;padding:1.2rem;max-width:1300px;margin:0 auto;padding-top:70px;}
+.page.active{display:block;}
+/* STATS */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:1.2rem;text-align:center;}
+.stat-n{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--g);display:block;}
+.stat-l{font-size:0.75rem;color:var(--muted);margin-top:0.2rem;}
+/* TABLES */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  overflow:hidden;margin-bottom:1.2rem;}
+.table-hd{padding:1rem 1.2rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;}
+.table-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:#fff;}
+.mono-tag{font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted);
+  background:var(--card2);padding:0.2rem 0.55rem;border-radius:4px;}
+table{width:100%;border-collapse:collapse;}
+th{padding:0.65rem 1rem;text-align:left;font-size:0.68rem;letter-spacing:1px;
+  font-weight:600;color:var(--muted);text-transform:uppercase;font-family:'IBM Plex Mono',monospace;
+  border-bottom:1px solid var(--border);}
+td{padding:0.7rem 1rem;font-size:0.82rem;border-bottom:1px solid rgba(26,46,29,0.4);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(0,232,123,0.02);}
+.pill{display:inline-block;padding:0.18rem 0.65rem;border-radius:20px;font-size:0.7rem;font-weight:600;}
+.pill-g{background:rgba(0,232,123,0.12);color:var(--g);}
+.pill-y{background:rgba(245,208,32,0.12);color:var(--y);}
+.pill-r{background:rgba(255,77,77,0.12);color:var(--r);}
+.pill-b{background:rgba(77,159,255,0.12);color:var(--b);}
+.pill-free{background:rgba(78,112,85,0.2);color:var(--muted);}
+/* MAP */
+#adminMap{height:460px;border-radius:12px;border:1px solid var(--border);margin-bottom:1rem;}
+/* CHARTS */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.2rem;}
+.chart-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;}
+.chart-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;color:#fff;margin-bottom:1rem;}
+.btn{padding:0.5rem 1rem;border-radius:6px;font-weight:600;font-size:0.78rem;
+  cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.btn-r-sm{background:rgba(255,77,77,0.12);color:var(--r);border:1px solid rgba(255,77,77,0.3);}
+.btn-r-sm:hover{background:var(--r);color:#fff;}
+.btn-g-sm{background:rgba(0,232,123,0.12);color:var(--g);border:1px solid rgba(0,232,123,0.3);}
+.btn-g-sm:hover{background:var(--g);color:#000;}
+/* ACC BARS */
+.acc-item{margin-bottom:1rem;}
+.acc-label{display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.4rem;}
+.acc-label span:last-child{color:var(--g);font-family:'IBM Plex Mono',monospace;font-weight:600;}
+.acc-track{height:8px;background:var(--border);border-radius:99px;overflow:hidden;}
+.acc-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#00b85e,#00e87b);width:0;transition:width 1s cubic-bezier(.4,0,.2,1);}
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;
+  background:var(--card);border:1px solid var(--g);border-radius:10px;
+  padding:0.8rem 1.2rem;font-size:0.85rem;color:var(--text);
+  transform:translateY(80px);opacity:0;transition:all 0.3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+@media(max-width:768px){.stat-row{grid-template-columns:repeat(2,1fr);}.chart-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">🌿 EcoTrack</div>
+  <div class="admin-badge">ADMIN</div>
+  <a onclick="showPage('overview')" class="active" id="tab-overview">Overview</a>
+  <a onclick="showPage('map')" id="tab-map">Live Map</a>
+  <a onclick="showPage('users')" id="tab-users">Users</a>
+  <a onclick="showPage('deliveries')" id="tab-deliveries">Deliveries</a>
+  <a onclick="showPage('payments')" id="tab-payments">Payments</a>
+  <a onclick="showPage('ml')" id="tab-ml">ML Analytics</a>
+  <button class="logout-btn" onclick="window.location='/api/auth/logout'">Logout</button>
+</nav>
+
+<!-- OVERVIEW PAGE -->
+<div class="page active" id="page-overview">
+  <div class="stat-row" id="statRow">
+    <div class="stat-box"><span class="stat-n" id="st-users">—</span><div class="stat-l">Total Users</div></div>
+    <div class="stat-box"><span class="stat-n" id="st-sups">—</span><div class="stat-l">Suppliers</div></div>
+    <div class="stat-box"><span class="stat-n" id="st-del">—</span><div class="stat-l">Deliveries</div></div>
+    <div class="stat-box"><span class="stat-n" id="st-rev" style="color:var(--y)">—</span><div class="stat-l">Total Revenue</div></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box"><span class="stat-n" id="st-done" style="color:var(--g)">—</span><div class="stat-l">Completed</div></div>
+    <div class="stat-box"><span class="stat-n" id="st-pend" style="color:var(--y)">—</span><div class="stat-l">Pending</div></div>
+    <div class="stat-box"><span class="stat-n" id="st-prem" style="color:var(--b)">—</span><div class="stat-l">Premium Users</div></div>
+    <div class="stat-box"><span class="stat-n" id="st-green" style="color:var(--g)">—</span><div class="stat-l">Green Suppliers</div></div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-box">
+      <div class="chart-title">Delivery Status Split</div>
+      <canvas id="statusChart" style="max-height:220px"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Revenue Breakdown</div>
+      <canvas id="revenueChart" style="max-height:220px"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- MAP PAGE -->
+<div class="page" id="page-map">
+  <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;color:#fff;margin-bottom:0.8rem;">
+    🗺️ Live Supplier Map
+  </div>
+  <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1rem;">All suppliers · Green = available · Red = busy · Updates every 5s</p>
+  <div id="adminMap"></div>
+  <div id="mapSupplierList"></div>
+</div>
+
+<!-- USERS PAGE -->
+<div class="page" id="page-users">
+  <div class="table-wrap">
+    <div class="table-hd">
+      <span class="table-title">All Users & Suppliers</span>
+      <span class="mono-tag" id="userCount">loading...</span>
+    </div>
+    <div style="overflow-x:auto;max-height:500px;overflow-y:auto;">
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Plan</th><th>Free Used</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="userTableBody"><tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--muted)">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- DELIVERIES PAGE -->
+<div class="page" id="page-deliveries">
+  <div class="table-wrap">
+    <div class="table-hd">
+      <span class="table-title">All Deliveries</span>
+      <button class="btn btn-g-sm" onclick="loadDeliveries()">🔄 Refresh</button>
+    </div>
+    <div style="overflow-x:auto;max-height:550px;overflow-y:auto;">
+      <table>
+        <thead><tr><th>ID</th><th>User</th><th>Supplier</th><th>Pickup</th><th>Drop</th><th>Status</th><th>Payment</th><th>Amount</th><th>Date</th></tr></thead>
+        <tbody id="deliveryTableBody"><tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--muted)">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENTS PAGE -->
+<div class="page" id="page-payments">
+  <div class="table-wrap">
+    <div class="table-hd">
+      <span class="table-title">Payment Transactions</span>
+      <span class="mono-tag" id="totalRevSpan">Total: ₹—</span>
+    </div>
+    <div style="overflow-x:auto;max-height:550px;overflow-y:auto;">
+      <table>
+        <thead><tr><th>ID</th><th>User</th><th>Type</th><th>Amount</th><th>Status</th><th>TXN ID</th><th>Date</th></tr></thead>
+        <tbody id="payTableBody"><tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ML PAGE -->
+<div class="page" id="page-ml">
+  <div class="chart-grid">
+    <div class="chart-box">
+      <div class="chart-title">ML Model Accuracy</div>
+      <div id="accBars">Loading...</div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Feature Importance (Decision Tree)</div>
+      <div id="featBars">Loading...</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <div class="table-hd">
+      <span class="table-title">Supplier Green Scores (ML)</span>
+      <span class="mono-tag" id="mlSummary">—</span>
+    </div>
+    <div style="overflow-x:auto;max-height:400px;overflow-y:auto;">
+      <table>
+        <thead><tr><th>Supplier</th><th>Category</th><th>Region</th><th>Distance</th><th>Vehicle</th><th>Green Score</th><th>Grade</th></tr></thead>
+        <tbody id="mlTableBody"><tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+Chart.defaults.color = '#4e7055';
+Chart.defaults.borderColor = '#1a2e1d';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+let adminMap, mapMarkers = {};
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if (name==='map') initAdminMap();
+  if (name==='users') loadUsers();
+  if (name==='deliveries') loadDeliveries();
+  if (name==='payments') loadPayments();
+  if (name==='ml') loadML();
+}
+
+async function init() {
+  const r = await fetch('/api/auth/me');
+  const u = await r.json();
+  if (!u.logged_in || u.role !== 'admin') { window.location='/login'; return; }
+  loadOverview();
+}
+
+async function loadOverview() {
+  const r = await fetch('/api/admin/stats');
+  const s = await r.json();
+  document.getElementById('st-users').textContent = s.total_users;
+  document.getElementById('st-sups').textContent  = s.total_suppliers;
+  document.getElementById('st-del').textContent   = s.total_deliveries;
+  document.getElementById('st-rev').textContent   = '₹'+s.total_revenue.toLocaleString();
+  document.getElementById('st-done').textContent  = s.completed;
+  document.getElementById('st-pend').textContent  = s.pending;
+  document.getElementById('st-prem').textContent  = s.premium_users;
+  // We'll compute green from ML
+  document.getElementById('st-green').textContent = '—';
+
+  // Charts
+  new Chart(document.getElementById('statusChart'), {
+    type:'doughnut',
+    data:{labels:['Completed','Pending','Other'],
+      datasets:[{data:[s.completed, s.pending, Math.max(0,s.total_deliveries-s.completed-s.pending)],
+      backgroundColor:['#00e87b','#f5d020','#4d9fff'],borderColor:'#070d09',borderWidth:3}]},
+    options:{cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'#4e7055',padding:12}}}}
+  });
+  new Chart(document.getElementById('revenueChart'), {
+    type:'bar',
+    data:{labels:['Per Delivery','Monthly Sub','Yearly Sub'],
+      datasets:[{data:[200,1666,19000],backgroundColor:['#00e87b33','#f5d02033','#4d9fff33'],
+      borderColor:['#00e87b','#f5d020','#4d9fff'],borderWidth:2,borderRadius:6}]},
+    options:{plugins:{legend:{display:false}},
+      scales:{y:{grid:{color:'#1a2e1d'},ticks:{color:'#4e7055',callback:v=>'₹'+v}},x:{grid:{display:false},ticks:{color:'#4e7055'}}}}
+  });
+}
+
+// ── MAP ──
+function initAdminMap() {
+  if (!adminMap) {
+    adminMap = L.map('adminMap').setView([12.8698, 74.8431], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(adminMap);
+  }
+  loadAdminMarkers();
+}
+async function loadAdminMarkers() {
+  const r = await fetch('/api/location/suppliers');
+  const sups = await r.json();
+  Object.values(mapMarkers).forEach(m=>adminMap.removeLayer(m));
+  mapMarkers = {};
+  let html = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;margin-top:1rem;">';
+  sups.forEach(s => {
+    const c = s.is_available ? '#00e87b' : '#ff4d4d';
+    const icon = L.divIcon({html:`<div style="background:${c};width:20px;height:20px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 10px ${c};display:flex;align-items:center;justify-content:center;font-size:10px">🚗</div>`,className:'',iconSize:[20,20]});
+    const m = L.marker([s.current_lat, s.current_lng], {icon}).addTo(adminMap)
+      .bindPopup(`<b>${s.name}</b><br>Vehicle: ${s.vehicle_type}<br>Score: ${s.green_score}<br>${s.is_available?'✅ Available':'❌ Busy'}`);
+    mapMarkers[s.id] = m;
+    html += `<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:0.8rem;font-size:0.78rem;">
+      <div style="color:#fff;font-weight:600">${s.name}</div>
+      <div style="color:var(--muted)">${s.vehicle_type} · Score: <span style="color:var(--g)">${s.green_score}</span></div>
+      <div style="color:${s.is_available?'var(--g)':'var(--r)'}">${s.is_available?'Available':'Busy'}</div>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('mapSupplierList').innerHTML = html;
+}
+
+// ── USERS ──
+async function loadUsers() {
+  const r = await fetch('/api/admin/users');
+  const users = await r.json();
+  document.getElementById('userCount').textContent = `${users.length} accounts`;
+  const tbody = document.getElementById('userTableBody');
+  tbody.innerHTML = users.map(u => {
+    const rolePill = u.role==='admin' ? 'pill-y' : u.role==='supplier' ? 'pill-b' : 'pill-g';
+    const subPill  = u.subscription==='free' ? 'pill-free' : 'pill-y';
+    return `<tr>
+      <td style="font-family:'IBM Plex Mono',monospace;color:var(--muted)">#${u.id}</td>
+      <td style="font-weight:500;color:#fff">${u.name}</td>
+      <td style="color:var(--muted)">${u.email}</td>
+      <td>${u.phone||'—'}</td>
+      <td><span class="pill ${rolePill}">${u.role}</span></td>
+      <td><span class="pill ${subPill}">${u.subscription}</span></td>
+      <td style="text-align:center">${u.free_deliveries_used||0}/3</td>
+      <td style="color:var(--muted)">${u.created_at?.split('T')[0]||'—'}</td>
+      <td><span class="pill ${u.is_active?'pill-g':'pill-r'}">${u.is_active?'Active':'Banned'}</span></td>
+      <td>${u.role!=='admin'?`<button class="btn ${u.is_active?'btn-r-sm':'btn-g-sm'}" onclick="toggleUser(${u.id})">${u.is_active?'Ban':'Unban'}</button>`:'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function toggleUser(uid) {
+  await fetch(`/api/admin/user/${uid}/toggle`, {method:'POST'});
+  showToast('User status updated'); loadUsers();
+}
+
+// ── DELIVERIES ──
+async function loadDeliveries() {
+  const r = await fetch('/api/delivery/my');
+  const rows = await r.json();
+  const tbody = document.getElementById('deliveryTableBody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--muted)">No deliveries yet</td></tr>'; return; }
+  tbody.innerHTML = rows.map(d => {
+    const sColor = {pending:'pill-y',accepted:'pill-b',picked:'pill-g',delivered:'pill-g',cancelled:'pill-r'}[d.status]||'pill-free';
+    const pColor = {paid:'pill-g',free:'pill-b',pending:'pill-y'}[d.payment_status]||'pill-free';
+    return `<tr>
+      <td style="font-family:'IBM Plex Mono',monospace;color:var(--muted)">#${d.id}</td>
+      <td style="color:#fff">${d.user_name||'—'}</td>
+      <td>${d.supplier_name||'—'}</td>
+      <td style="font-size:0.75rem;max-width:140px">${d.pickup_address}</td>
+      <td style="font-size:0.75rem;max-width:140px">${d.drop_address}</td>
+      <td><span class="pill ${sColor}">${d.status}</span></td>
+      <td><span class="pill ${pColor}">${d.payment_status}</span></td>
+      <td style="color:var(--y)">${d.amount>0?'₹'+d.amount:'Free'}</td>
+      <td style="color:var(--muted)">${d.created_at?.split('T')[0]||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── PAYMENTS ──
+async function loadPayments() {
+  const r = await fetch('/api/admin/payments');
+  const rows = await r.json();
+  const total = rows.reduce((a,p)=>a+(p.amount||0),0);
+  document.getElementById('totalRevSpan').textContent = `Total: ₹${total.toLocaleString()}`;
+  const tbody = document.getElementById('payTableBody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">No payments yet</td></tr>'; return; }
+  tbody.innerHTML = rows.map(p => {
+    const typePill = p.payment_type?.includes('sub') ? 'pill-y' : 'pill-g';
+    return `<tr>
+      <td style="font-family:'IBM Plex Mono',monospace;color:var(--muted)">#${p.id}</td>
+      <td style="color:#fff">${p.name}</td>
+      <td><span class="pill ${typePill}">${p.payment_type}</span></td>
+      <td style="color:var(--y);font-weight:600">₹${p.amount}</td>
+      <td><span class="pill pill-g">${p.status}</span></td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--muted)">${p.transaction_id}</td>
+      <td style="color:var(--muted)">${p.created_at?.split('T')[0]||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── ML ──
+async function loadML() {
+  const r = await fetch('/api/ml/suppliers');
+  if (!r.ok) {
+    document.getElementById('accBars').innerHTML = '<div style="color:var(--muted)">suppliers.csv not found</div>';
+    return;
+  }
+  const d = await r.json();
+  const s = d.summary;
+  document.getElementById('mlSummary').textContent =
+    `${s.total} suppliers · ${s.green} Green · Avg: ${s.avg_score}`;
+  document.getElementById('st-green').textContent = s.green;
+
+  // Accuracy bars
+  const cols = ['var(--g)','var(--y)','var(--b)'];
+  document.getElementById('accBars').innerHTML = Object.entries(d.accuracies).map(([m,acc],i) => `
+    <div class="acc-item">
+      <div class="acc-label"><span>${m}</span><span>${acc}%</span></div>
+      <div class="acc-track"><div class="acc-fill" id="af${i}" style="background:${cols[i]}"></div></div>
+    </div>`).join('');
+  setTimeout(()=>Object.values(d.accuracies).forEach((_,i)=>{const el=document.getElementById('af'+i);if(el)el.style.width=Object.values(d.accuracies)[i]+'%';}),300);
+
+  // Feature importance
+  const fi = d.feature_importance;
+  const labels = {distance_km:'Distance',vehicle_encoded:'Vehicle',waste_score:'Waste',energy_encoded:'Energy',rating:'Rating'};
+  const sorted = Object.entries(fi).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('featBars').innerHTML = sorted.map(([f,v],i)=>`
+    <div class="acc-item">
+      <div class="acc-label"><span>${labels[f]||f}</span><span>${(v*100).toFixed(1)}%</span></div>
+      <div class="acc-track"><div class="acc-fill" id="ff${i}"></div></div>
+    </div>`).join('');
+  setTimeout(()=>sorted.forEach(([_,v],i)=>{const el=document.getElementById('ff'+i);if(el)el.style.width=(v*100)+'%';}),300);
+
+  // Table
+  const tbody = document.getElementById('mlTableBody');
+  tbody.innerHTML = [...d.suppliers].sort((a,b)=>b.green_score-a.green_score).map(s => {
+    const gClass = s.grade==='Green'?'pill-g':s.grade==='Moderate'?'pill-y':'pill-r';
+    return `<tr>
+      <td style="color:#fff;font-weight:500">${s.supplier_name}</td>
+      <td style="text-transform:capitalize">${s.item_category}</td>
+      <td>${s.region}</td>
+      <td>${s.distance_km} km</td>
+      <td style="text-transform:capitalize">${s.vehicle_type}</td>
+      <td><strong style="color:var(--g);font-family:'IBM Plex Mono',monospace">${s.green_score}</strong></td>
+      <td><span class="pill ${gClass}">${s.grade}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function showToast(msg, type='success') {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.borderColor=type==='error'?'var(--r)':'var(--g)';
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+init();
+setInterval(()=>{ if(document.getElementById('page-map').classList.contains('active')) loadAdminMarkers(); }, 5000);
+</script>
+</body>
+</html>

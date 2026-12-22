@@ -1,0 +1,26 @@
+supplier_id,supplier_name,item_category,distance_km,vehicle_type,region,waste_score,energy_type,rating,monthly_cost_inr
+S001,Mangalore Cotton Co,Textiles,12,electric,Mangalore,8,solar,4.5,45000
+S002,Hassan Fabric Mills,Textiles,180,diesel,Hassan,4,grid,3.1,38000
+S003,Udupi Organic Farm,Food,25,electric,Udupi,9,solar,4.8,22000
+S004,Hubli Steel Parts,Hardware,320,diesel,Hubli,3,grid,2.9,67000
+S005,Kundapur Spices,Food,45,petrol,Kundapur,6,grid,3.7,18000
+S006,Manipal Tech Supplies,Electronics,60,diesel,Manipal,5,grid,3.4,95000
+S007,Bantwal Timber Works,Furniture,30,electric,Bantwal,7,solar,4.2,54000
+S008,Puttur Paper Mills,Packaging,85,diesel,Puttur,4,grid,3.0,31000
+S009,Mysuru Silk House,Textiles,240,diesel,Mysuru,3,grid,2.8,72000
+S010,Udupi Green Packaging,Packaging,20,electric,Udupi,9,solar,4.9,28000
+S011,Bengaluru Auto Parts,Hardware,360,diesel,Bengaluru,2,grid,2.5,88000
+S012,Belthangady Coconut,Food,40,petrol,Belthangady,7,solar,4.0,15000
+S013,Sullia Rubber Goods,Hardware,55,electric,Sullia,8,solar,4.3,42000
+S014,Vitla Cashew Export,Food,35,petrol,Vitla,6,grid,3.6,19000
+S015,Dharmasthala Herbs,Food,50,electric,Dharmasthala,9,solar,4.7,21000
+S016,Mangalore Plastics,Packaging,8,diesel,Mangalore,2,grid,2.2,25000
+S017,Uppinangady Bamboo,Furniture,65,electric,Uppinangady,8,solar,4.4,36000
+S018,Madikeri Coffee,Food,120,diesel,Madikeri,5,grid,3.3,17000
+S019,Mangalore Sea Foods,Food,5,electric,Mangalore,8,solar,4.6,32000
+S020,Chennai Chemicals,Hardware,650,diesel,Chennai,1,grid,1.8,110000
+S021,Sakleshpur Tea,Food,150,petrol,Sakleshpur,5,grid,3.2,14000
+S022,Mangalore EcoWear,Textiles,10,electric,Mangalore,9,solar,4.9,48000
+S023,Sirsi Handicrafts,Furniture,200,diesel,Sirsi,4,grid,2.7,29000
+S024,Udupi Clay Pots,Packaging,22,electric,Udupi,9,solar,4.8,12000
+S025,Karwar Fisheries,Food,90,diesel,Karwar,4,grid,3.1,27000

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login — EcoTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--g:#00e87b;--bg:#070d09;--card:#0d1a10;--border:#1a2e1d;--text:#dff0e4;--muted:#4e7055;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 50% at 50% 30%,rgba(0,232,123,0.07),transparent 70%);}
+.box{background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:2.5rem;width:100%;max-width:420px;position:relative;z-index:1;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:var(--g);
+  text-align:center;margin-bottom:0.3rem;}
+.sub{text-align:center;color:var(--muted);font-size:0.85rem;margin-bottom:2rem;}
+.tabs{display:flex;background:#0a140c;border-radius:9px;padding:4px;margin-bottom:1.8rem;gap:4px;}
+.tab{flex:1;padding:0.55rem;border-radius:7px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:600;transition:all 0.2s;
+  background:transparent;color:var(--muted);}
+.tab.active{background:var(--g);color:#000;}
+.form-group{margin-bottom:1rem;}
+.form-label{display:block;font-size:0.78rem;font-weight:600;color:var(--muted);
+  margin-bottom:0.4rem;letter-spacing:0.5px;}
+.form-input{width:100%;background:#0a140c;border:1px solid var(--border);border-radius:8px;
+  padding:0.7rem 1rem;color:var(--text);font-size:0.88rem;font-family:'DM Sans',sans-serif;
+  transition:border-color 0.2s;outline:none;}
+.form-input:focus{border-color:var(--g);}
+.btn-submit{width:100%;background:var(--g);color:#000;border:none;border-radius:8px;
+  padding:0.85rem;font-weight:700;font-size:0.95rem;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all 0.2s;margin-top:0.5rem;}
+.btn-submit:hover{box-shadow:0 0 24px rgba(0,232,123,0.4);transform:translateY(-1px);}
+.msg{padding:0.7rem 1rem;border-radius:8px;font-size:0.82rem;margin-bottom:1rem;display:none;}
+.msg.error{background:rgba(255,77,77,0.1);border:1px solid rgba(255,77,77,0.3);color:#ff6b6b;}
+.msg.success{background:rgba(0,232,123,0.1);border:1px solid rgba(0,232,123,0.3);color:var(--g);}
+.link{text-align:center;font-size:0.82rem;color:var(--muted);margin-top:1.2rem;}
+.link a{color:var(--g);text-decoration:none;}
+.demo-box{margin-top:1.5rem;background:#0a140c;border:1px solid var(--border);border-radius:10px;padding:1rem;}
+.demo-title{font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:0.6rem;}
+.demo-row{display:flex;justify-content:space-between;font-size:0.75rem;padding:0.25rem 0;
+  color:var(--muted);cursor:pointer;border-radius:4px;padding:0.3rem 0.4rem;}
+.demo-row:hover{background:rgba(0,232,123,0.05);color:var(--text);}
+.demo-row strong{color:var(--g);}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">🌿 EcoTrack</div>
+  <div class="sub">Login to your account</div>
+  <div class="tabs">
+    <button class="tab active" onclick="setRole('user',this)">User</button>
+    <button class="tab" onclick="setRole('supplier',this)">Supplier</button>
+    <button class="tab" onclick="setRole('admin',this)">Admin</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="form-group">
+    <label class="form-label">Email</label>
+    <input class="form-input" id="email" type="email" placeholder="your@email.com" />
+  </div>
+  <div class="form-group">
+    <label class="form-label">Password</label>
+    <input class="form-input" id="password" type="password" placeholder="••••••••" />
+  </div>
+  <button class="btn-submit" onclick="doLogin()">Login</button>
+  <div class="link">Don't have an account? <a href="/register">Register here</a></div>
+
+  <div class="demo-box">
+    <div class="demo-title">// demo accounts (click to fill)</div>
+    <div class="demo-row" onclick="fill('riya@demo.com','user123')">
+      <span>User</span><strong>riya@demo.com / user123</strong>
+    </div>
+    <div class="demo-row" onclick="fill('ramesh@supplier.com','sup123')">
+      <span>Supplier</span><strong>ramesh@supplier.com / sup123</strong>
+    </div>
+    <div class="demo-row" onclick="fill('admin@ecotrack.com','admin123')">
+      <span>Admin</span><strong>admin@ecotrack.com / admin123</strong>
+    </div>
+  </div>
+</div>
+<script>
+let selectedRole = 'user';
+function setRole(role, btn) {
+  selectedRole = role;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+function fill(email, pw) {
+  document.getElementById('email').value = email;
+  document.getElementById('password').value = pw;
+}
+function showMsg(text, type) {
+  const el = document.getElementById('msg');
+  el.textContent = text; el.className = 'msg ' + type; el.style.display = 'block';
+}
+async function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const pw    = document.getElementById('password').value;
+  if (!email || !pw) { showMsg('Please fill all fields', 'error'); return; }
+  const r = await fetch('/api/auth/login', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({email, password: pw})
+  });
+  const d = await r.json();
+  if (d.error) { showMsg(d.error, 'error'); return; }
+  showMsg('Login successful! Redirecting...', 'success');
+  setTimeout(() => {
+    const role = d.role;
+    if (role === 'admin')    window.location = '/dashboard/admin';
+    else if (role === 'supplier') window.location = '/dashboard/supplier';
+    else window.location = '/dashboard/user';
+  }, 600);
+}
+document.addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>

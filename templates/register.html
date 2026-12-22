@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Register — EcoTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#00e87b;--bg:#070d09;--card:#0d1a10;--border:#1a2e1d;--text:#dff0e4;--muted:#4e7055;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;padding:2rem;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 50% at 50% 30%,rgba(0,232,123,0.07),transparent 70%);}
+.box{background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:2.5rem;width:100%;max-width:460px;position:relative;z-index:1;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:var(--g);text-align:center;margin-bottom:0.3rem;}
+.sub{text-align:center;color:var(--muted);font-size:0.85rem;margin-bottom:2rem;}
+.tabs{display:flex;background:#0a140c;border-radius:9px;padding:4px;margin-bottom:1.8rem;gap:4px;}
+.tab{flex:1;padding:0.55rem;border-radius:7px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:600;transition:all 0.2s;
+  background:transparent;color:var(--muted);}
+.tab.active{background:var(--g);color:#000;}
+.form-group{margin-bottom:1rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;}
+.form-label{display:block;font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:0.4rem;}
+.form-input,.form-select{width:100%;background:#0a140c;border:1px solid var(--border);border-radius:8px;
+  padding:0.7rem 1rem;color:var(--text);font-size:0.88rem;font-family:'DM Sans',sans-serif;
+  transition:border-color 0.2s;outline:none;}
+.form-input:focus,.form-select:focus{border-color:var(--g);}
+.form-select option{background:#0a140c;}
+.supplier-fields{display:none;margin-top:0.5rem;padding-top:1rem;
+  border-top:1px solid var(--border);}
+.supplier-fields.show{display:block;}
+.btn-submit{width:100%;background:var(--g);color:#000;border:none;border-radius:8px;
+  padding:0.85rem;font-weight:700;font-size:0.95rem;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all 0.2s;margin-top:0.5rem;}
+.btn-submit:hover{box-shadow:0 0 24px rgba(0,232,123,0.4);}
+.msg{padding:0.7rem 1rem;border-radius:8px;font-size:0.82rem;margin-bottom:1rem;display:none;}
+.msg.error{background:rgba(255,77,77,0.1);border:1px solid rgba(255,77,77,0.3);color:#ff6b6b;}
+.msg.success{background:rgba(0,232,123,0.1);border:1px solid rgba(0,232,123,0.3);color:var(--g);}
+.link{text-align:center;font-size:0.82rem;color:var(--muted);margin-top:1.2rem;}
+.link a{color:var(--g);text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">🌿 EcoTrack</div>
+  <div class="sub">Create your account</div>
+  <div class="tabs">
+    <button class="tab active" onclick="setRole('user',this)">I'm a User</button>
+    <button class="tab" onclick="setRole('supplier',this)">I'm a Supplier</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input class="form-input" id="name" placeholder="Your name" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone</label>
+      <input class="form-input" id="phone" placeholder="9876543210" />
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Email</label>
+    <input class="form-input" id="email" type="email" placeholder="your@email.com" />
+  </div>
+  <div class="form-group">
+    <label class="form-label">Password</label>
+    <input class="form-input" id="password" type="password" placeholder="Min 6 characters" />
+  </div>
+  <!-- Supplier-only fields -->
+  <div class="supplier-fields" id="supplierFields">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Vehicle Type</label>
+        <select class="form-select" id="vehicle_type">
+          <option value="electric">Electric / EV</option>
+          <option value="petrol">Petrol</option>
+          <option value="diesel">Diesel</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">License Plate</label>
+        <input class="form-input" id="license_plate" placeholder="KA19EV001" />
+      </div>
+    </div>
+  </div>
+  <button class="btn-submit" onclick="doRegister()">Create Account</button>
+  <div class="link">Already have an account? <a href="/login">Login here</a></div>
+</div>
+<script>
+let selectedRole = 'user';
+function setRole(role, btn) {
+  selectedRole = role;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const sf = document.getElementById('supplierFields');
+  role === 'supplier' ? sf.classList.add('show') : sf.classList.remove('show');
+}
+function showMsg(text, type) {
+  const el = document.getElementById('msg');
+  el.textContent = text; el.className = 'msg ' + type; el.style.display = 'block';
+}
+async function doRegister() {
+  const name  = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const pw    = document.getElementById('password').value;
+  if (!name || !email || !pw) { showMsg('Please fill all required fields','error'); return; }
+  if (pw.length < 6) { showMsg('Password must be at least 6 characters','error'); return; }
+  const payload = {name, phone, email, password: pw, role: selectedRole};
+  if (selectedRole === 'supplier') {
+    payload.vehicle_type   = document.getElementById('vehicle_type').value;
+    payload.license_plate  = document.getElementById('license_plate').value;
+  }
+  const r = await fetch('/api/auth/register', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+  });
+  const d = await r.json();
+  if (d.error) { showMsg(d.error,'error'); return; }
+  showMsg('Account created! Redirecting to login...','success');
+  setTimeout(() => window.location = '/login', 1500);
+}
+</script>
+</body>
+</html>

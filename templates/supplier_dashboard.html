@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supplier Dashboard — EcoTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--g:#00e87b;--y:#f5d020;--r:#ff4d4d;--b:#4d9fff;--bg:#070d09;--card:#0d1a10;--card2:#101f13;--border:#1a2e1d;--text:#dff0e4;--muted:#4e7055;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
+nav{position:fixed;top:0;left:0;right:0;z-index:300;display:flex;align-items:center;
+  padding:0 1.5rem;height:58px;background:rgba(7,13,9,0.95);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);gap:1rem;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:var(--g);margin-right:auto;}
+.avail-toggle{padding:0.35rem 1rem;border-radius:20px;font-size:0.78rem;font-weight:700;
+  cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.avail-on{background:rgba(0,232,123,0.15);color:var(--g);border:1px solid var(--g);}
+.avail-off{background:rgba(255,77,77,0.15);color:var(--r);border:1px solid var(--r);}
+.logout-btn{background:none;border:1px solid var(--border);color:var(--muted);
+  padding:0.35rem 0.9rem;border-radius:6px;cursor:pointer;font-size:0.78rem;font-family:'DM Sans',sans-serif;}
+.layout{display:grid;grid-template-columns:360px 1fr;min-height:100vh;padding-top:58px;}
+.sidebar{background:var(--card);border-right:1px solid var(--border);padding:1.2rem;
+  overflow-y:auto;height:calc(100vh - 58px);position:sticky;top:58px;}
+.main{padding:1.2rem;overflow-y:auto;}
+.sec-title{font-family:'IBM Plex Mono',monospace;font-size:0.65rem;letter-spacing:2px;
+  color:var(--muted);text-transform:uppercase;margin:1rem 0 0.6rem;}
+/* GPS SHARE BOX */
+.gps-box{background:var(--card2);border:1px solid var(--border);border-radius:10px;
+  padding:1rem;margin-bottom:1rem;}
+.gps-status{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;}
+.gps-dot{width:10px;height:10px;border-radius:50%;background:var(--r);}
+.gps-dot.on{background:var(--g);animation:pulse 2s infinite;}
+.gps-coords{font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--muted);}
+.btn{padding:0.65rem 1.2rem;border-radius:7px;font-weight:600;font-size:0.85rem;
+  cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.btn-g{background:var(--g);color:#000;width:100%;}
+.btn-g:hover{box-shadow:0 0 20px rgba(0,232,123,0.3);}
+.btn-r{background:var(--r);color:#fff;width:100%;}
+/* DELIVERY CARD */
+.del-card{background:var(--card2);border:1px solid var(--border);border-radius:10px;
+  padding:1rem;margin-bottom:0.8rem;}
+.del-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem;}
+.del-id{font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:var(--muted);}
+.status-pill{padding:0.18rem 0.65rem;border-radius:20px;font-size:0.7rem;font-weight:600;}
+.s-pending{background:rgba(245,208,32,0.12);color:var(--y);}
+.s-accepted{background:rgba(77,159,255,0.12);color:var(--b);}
+.s-picked{background:rgba(0,232,123,0.12);color:var(--g);}
+.del-row{display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:0.3rem;}
+.del-row span:first-child{color:var(--muted);}
+/* user info box */
+.user-info{background:#0a1a0d;border:1px solid var(--g);border-radius:8px;padding:0.8rem;
+  margin:0.5rem 0;}
+.user-info h5{color:var(--g);font-size:0.82rem;margin-bottom:0.4rem;}
+/* action btns */
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-top:0.8rem;}
+.btn-sm{padding:0.5rem;border-radius:6px;font-weight:600;font-size:0.78rem;
+  cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.btn-accept{background:rgba(0,232,123,0.15);color:var(--g);border:1px solid var(--g);}
+.btn-accept:hover{background:var(--g);color:#000;}
+.btn-picked{background:rgba(77,159,255,0.15);color:var(--b);border:1px solid var(--b);}
+.btn-picked:hover{background:var(--b);color:#000;}
+.btn-delivered{background:rgba(0,232,123,0.25);color:var(--g);border:1px solid var(--g);}
+.btn-delivered:hover{background:var(--g);color:#000;}
+/* MAP */
+#myMap{height:420px;border-radius:12px;border:1px solid var(--border);margin-bottom:1rem;}
+/* STATS */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;margin-bottom:1.2rem;}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center;}
+.stat-n{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--g);}
+.stat-l{font-size:0.72rem;color:var(--muted);margin-top:0.2rem;}
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;
+  background:var(--card);border:1px solid var(--g);border-radius:10px;
+  padding:0.8rem 1.2rem;font-size:0.85rem;color:var(--text);
+  transform:translateY(80px);opacity:0;transition:all 0.3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+@media(max-width:768px){.layout{grid-template-columns:1fr;}.stat-row{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">🌿 EcoTrack · Supplier</div>
+  <span id="navName" style="font-size:0.82rem;color:var(--muted)">Loading...</span>
+  <button class="avail-toggle avail-on" id="availBtn" onclick="toggleAvailability()">🟢 Available</button>
+  <button class="logout-btn" onclick="window.location='/api/auth/logout'">Logout</button>
+</nav>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sec-title">// GPS Location Sharing</div>
+    <div class="gps-box">
+      <div class="gps-status">
+        <div class="gps-dot" id="gpsDot"></div>
+        <span id="gpsStatus" style="font-size:0.82rem;">GPS Off</span>
+      </div>
+      <div class="gps-coords" id="gpsCoords">—</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-top:0.8rem;">
+        <button class="btn btn-g" style="font-size:0.78rem;" onclick="startGPS()">▶ Start GPS</button>
+        <button class="btn" style="background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:0.78rem;" onclick="stopGPS()">■ Stop GPS</button>
+      </div>
+    </div>
+
+    <div class="sec-title">// Active Deliveries</div>
+    <div id="pendingDeliveries"><div style="color:var(--muted);font-size:0.82rem">Loading...</div></div>
+  </div>
+
+  <div class="main">
+    <div class="stat-row" id="statRow">
+      <div class="stat-box"><div class="stat-n" id="st-total">—</div><div class="stat-l">Total Deliveries</div></div>
+      <div class="stat-box"><div class="stat-n" id="st-score" style="color:var(--g)">—</div><div class="stat-l">Green Score</div></div>
+      <div class="stat-box"><div class="stat-n" id="st-avail" style="color:var(--y)">—</div><div class="stat-l">Status</div></div>
+    </div>
+
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;color:#fff;margin-bottom:0.8rem;">
+      📍 Your Location & Route Map
+    </div>
+    <div id="myMap"></div>
+    <div style="font-size:0.75rem;color:var(--muted);">Your position updates automatically when GPS is on. Users and admin can see your live location during active deliveries.</div>
+
+    <!-- Delivery History -->
+    <div style="margin-top:1.5rem;">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:#fff;margin-bottom:0.8rem;">All Deliveries</div>
+      <div id="allDeliveries" style="max-height:300px;overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let map, myMarker, gpsInterval = null, isAvailable = true;
+let currentDeliveryId = null;
+
+async function init() {
+  const r = await fetch('/api/auth/me');
+  const u = await r.json();
+  if (!u.logged_in) { window.location='/login'; return; }
+  document.getElementById('navName').textContent = u.name;
+  loadStats();
+  loadPendingDeliveries();
+  initMap();
+}
+
+async function loadStats() {
+  const r = await fetch('/api/supplier/pending');
+  const deliveries = await r.json();
+  const active = deliveries.filter(d => ['pending','accepted','picked'].includes(d.status));
+  document.getElementById('st-total').textContent = deliveries.length;
+  const meR = await fetch('/api/auth/me');
+  const me = await meR.json();
+  // Get supplier info from location endpoint
+  const supR = await fetch('/api/location/suppliers');
+  const sups = await supR.json();
+  const mySup = sups[0]; // first supplier for demo
+  if (mySup) {
+    document.getElementById('st-score').textContent = mySup.green_score;
+    isAvailable = !!mySup.is_available;
+    updateAvailBtn();
+    document.getElementById('st-avail').textContent = mySup.is_available ? 'Online' : 'Offline';
+    document.getElementById('st-avail').style.color = mySup.is_available ? 'var(--g)' : 'var(--r)';
+  }
+}
+
+function updateAvailBtn() {
+  const btn = document.getElementById('availBtn');
+  if (isAvailable) {
+    btn.textContent = '🟢 Available'; btn.className = 'avail-toggle avail-on';
+  } else {
+    btn.textContent = '🔴 Offline'; btn.className = 'avail-toggle avail-off';
+  }
+}
+
+async function toggleAvailability() {
+  const r = await fetch('/api/supplier/toggle_availability', {method:'POST'});
+  const d = await r.json();
+  isAvailable = d.is_available;
+  updateAvailBtn();
+  showToast(d.is_available ? '✅ You are now Available' : '⏸ You are now Offline');
+}
+
+function initMap() {
+  map = L.map('myMap').setView([12.8698, 74.8431], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+  myMarker = L.marker([12.8698, 74.8431], {icon: myIcon()}).addTo(map).bindPopup('📍 You are here').openPopup();
+}
+
+function myIcon() {
+  return L.divIcon({html:'<div style="background:#00e87b;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 12px #00e87b;display:flex;align-items:center;justify-content:center;font-size:11px">🚗</div>',className:'',iconSize:[22,22]});
+}
+
+// ── GPS ──
+function startGPS() {
+  if (!navigator.geolocation) { showToast('GPS not supported on this device','error'); return; }
+  document.getElementById('gpsDot').classList.add('on');
+  document.getElementById('gpsStatus').textContent = 'GPS Active';
+  navigator.geolocation.watchPosition(pos => {
+    const lat = pos.coords.latitude;
+    const lng = pos.coords.longitude;
+    document.getElementById('gpsCoords').textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+    myMarker.setLatLng([lat, lng]);
+    map.setView([lat, lng], 14);
+    // Send to server
+    fetch('/api/location/update', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({lat, lng, delivery_id: currentDeliveryId})
+    });
+  }, err => {
+    // Fallback: simulate movement around Mangalore for demo
+    simulateGPS();
+  }, {enableHighAccuracy:true, maximumAge:5000});
+}
+
+function simulateGPS() {
+  // Demo simulation - moves around Mangalore
+  let baseLat = 12.8698, baseLng = 74.8431, step = 0;
+  gpsInterval = setInterval(() => {
+    step++;
+    const lat = baseLat + (Math.sin(step*0.3)*0.005);
+    const lng = baseLng + (Math.cos(step*0.3)*0.005);
+    document.getElementById('gpsCoords').textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)} (sim)`;
+    myMarker.setLatLng([lat, lng]);
+    map.setView([lat, lng], 14);
+    fetch('/api/location/update', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({lat, lng, delivery_id: currentDeliveryId})
+    });
+  }, 3000);
+  showToast('📍 GPS simulating movement (demo mode)');
+}
+
+function stopGPS() {
+  document.getElementById('gpsDot').classList.remove('on');
+  document.getElementById('gpsStatus').textContent = 'GPS Off';
+  document.getElementById('gpsCoords').textContent = '—';
+  if (gpsInterval) { clearInterval(gpsInterval); gpsInterval = null; }
+}
+
+// ── DELIVERIES ──
+async function loadPendingDeliveries() {
+  const r = await fetch('/api/supplier/pending');
+  const deliveries = await r.json();
+  const el = document.getElementById('pendingDeliveries');
+  const allEl = document.getElementById('allDeliveries');
+  const active = deliveries.filter(d=>['pending','accepted','picked'].includes(d.status));
+  const done   = deliveries.filter(d=>d.status==='delivered');
+
+  if (!active.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:0.8rem;padding:0.5rem">No active deliveries</div>';
+  } else {
+    el.innerHTML = active.map(d => deliveryCard(d)).join('');
+  }
+  if (allEl) {
+    allEl.innerHTML = deliveries.map(d => `
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:0.8rem;margin-bottom:0.6rem;font-size:0.8rem;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;">
+          <span style="font-family:'IBM Plex Mono',monospace;color:var(--muted)">#${d.id}</span>
+          <span class="status-pill s-${d.status}">${d.status}</span>
+        </div>
+        <div style="color:var(--muted)">From: <span style="color:var(--text)">${d.pickup_address}</span></div>
+        <div style="color:var(--muted)">To: <span style="color:var(--text)">${d.drop_address}</span></div>
+        <div style="color:var(--muted)">User: <span style="color:var(--g)">${d.user_name}</span> · ${d.user_phone}</div>
+      </div>`).join('');
+  }
+}
+
+function deliveryCard(d) {
+  const actions = getActions(d);
+  return `<div class="del-card">
+    <div class="del-header">
+      <span class="del-id">#${d.id}</span>
+      <span class="status-pill s-${d.status}">${d.status}</span>
+    </div>
+    <div class="user-info">
+      <h5>👤 Customer Info</h5>
+      <div style="font-size:0.78rem;"><strong>${d.user_name}</strong> · ${d.user_phone}</div>
+    </div>
+    <div class="del-row"><span>📦 Pickup</span><span style="font-size:0.73rem;max-width:180px;text-align:right">${d.pickup_address}</span></div>
+    <div class="del-row"><span>📍 Drop</span><span style="font-size:0.73rem;max-width:180px;text-align:right">${d.drop_address}</span></div>
+    <div class="del-row"><span>Item</span><span>${d.item_category||'general'}</span></div>
+    ${d.notes ? `<div class="del-row"><span>Notes</span><span style="font-size:0.73rem">${d.notes}</span></div>` : ''}
+    <div class="action-row">${actions}</div>
+  </div>`;
+}
+
+function getActions(d) {
+  if (d.status === 'pending')
+    return `<button class="btn-sm btn-accept" style="grid-column:span 2" onclick="updateStatus(${d.id},'accepted')">✅ Accept Delivery</button>`;
+  if (d.status === 'accepted')
+    return `<button class="btn-sm btn-picked" style="grid-column:span 2" onclick="pickUp(${d.id})">📦 Mark Picked Up</button>`;
+  if (d.status === 'picked')
+    return `<button class="btn-sm btn-delivered" style="grid-column:span 2" onclick="updateStatus(${d.id},'delivered')">✅ Mark Delivered</button>`;
+  return '';
+}
+
+function pickUp(did) {
+  currentDeliveryId = did;
+  startGPS(); // Start GPS when picking up
+  updateStatus(did, 'picked');
+  showToast('📍 GPS started! Users can now track you live.');
+}
+
+async function updateStatus(did, status) {
+  await fetch(`/api/delivery/${did}/status`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({status})
+  });
+  showToast(`✅ Status updated: ${status}`);
+  if (status === 'delivered') { currentDeliveryId = null; stopGPS(); }
+  loadPendingDeliveries();
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.borderColor = type==='error'?'var(--r)':'var(--g)';
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+init();
+setInterval(loadPendingDeliveries, 10000);
+</script>
+</body>
+</html>
